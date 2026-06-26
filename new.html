@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Skills Section – Saritha Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a1a;
+      --bg2:       #0d0d22;
+      --card:      #12122a;
+      --card-border: rgba(124,58,237,0.22);
+      --accent:    #a855f7;
+      --accent2:   #ec4899;
+      --accent-cyan:#06b6d4;
+      --accent-amber:#f59e0b;
+      --accent-green:#10b981;
+      --text:      #e0e0f0;
+      --muted:     #8888aa;
+      --radius:    14px;
+      --radius-sm: 10px;
+      --glow:      rgba(168,85,247,0.18);
+      --transition: cubic-bezier(.4,0,.2,1);
+      --font-head: 'Orbitron', sans-serif;
+      --font-body: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: var(--bg2);
+      color: var(--text);
+      font-family: var(--font-body);
+      padding: 60px 20px;
+      min-height: 100vh;
+    }
+
+    /* ── Section wrapper ── */
+    #skills {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 60px 0;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 18px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 2px;
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+      border-radius: 2px;
+    }
+
+    /* ── Section title ── */
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+    .section-title span {
+      background: linear-gradient(90deg, #a855f7, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      width: 70px;
+      height: 3px;
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+      border-radius: 2px;
+      margin-bottom: 52px;
+    }
+
+    /* ── Category block ── */
+    .skills-category {
+      margin-bottom: 44px;
+    }
+
+    /* ── Category heading ── */
+    .cat-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .cat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .cat-title {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .cat-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, currentColor, transparent);
+      opacity: 0.25;
+    }
+
+    /* Color themes per category */
+    .cat-purple .cat-icon { background: rgba(168,85,247,0.15); }
+    .cat-purple .cat-title { color: #c084fc; }
+    .cat-purple .cat-line  { background: linear-gradient(90deg,#a855f7,transparent); opacity:0.3; }
+
+    .cat-cyan .cat-icon { background: rgba(6,182,212,0.12); }
+    .cat-cyan .cat-title { color: #67e8f9; }
+    .cat-cyan .cat-line  { background: linear-gradient(90deg,#06b6d4,transparent); opacity:0.3; }
+
+    .cat-pink .cat-icon { background: rgba(236,72,153,0.12); }
+    .cat-pink .cat-title { color: #f472b6; }
+    .cat-pink .cat-line  { background: linear-gradient(90deg,#ec4899,transparent); opacity:0.3; }
+
+    .cat-amber .cat-icon { background: rgba(245,158,11,0.12); }
+    .cat-amber .cat-title { color: #fcd34d; }
+    .cat-amber .cat-line  { background: linear-gradient(90deg,#f59e0b,transparent); opacity:0.3; }
+
+    .cat-green .cat-icon { background: rgba(16,185,129,0.12); }
+    .cat-green .cat-title { color: #6ee7b7; }
+    .cat-green .cat-line  { background: linear-gradient(90deg,#10b981,transparent); opacity:0.3; }
+
+    .cat-orange .cat-icon { background: rgba(249,115,22,0.12); }
+    .cat-orange .cat-title { color: #fb923c; }
+    .cat-orange .cat-line  { background: linear-gradient(90deg,#f97316,transparent); opacity:0.3; }
+
+    /* ── Skills grid ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    /* ── Skill card ── */
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 20px 22px;
+      transition: all 0.35s var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(168,85,247,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .skill-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 40px var(--glow);
+    }
+
+    .skill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .skill-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .skill-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .skill-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .skill-pct {
+      font-family: var(--font-head);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    /* Bar */
+    .skill-bar {
+      height: 5px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .skill-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      transition: width 1.3s var(--transition);
+    }
+
+    /* Gradient fills by category */
+    .fill-purple { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+    .fill-cyan   { background: linear-gradient(90deg, #0891b2, #06b6d4); }
+    .fill-pink   { background: linear-gradient(90deg, #be185d, #ec4899); }
+    .fill-amber  { background: linear-gradient(90deg, #b45309, #f59e0b); }
+    .fill-green  { background: linear-gradient(90deg, #047857, #10b981); }
+    .fill-orange { background: linear-gradient(90deg, #c2410c, #f97316); }
+    .fill-default{ background: linear-gradient(90deg, #7c3aed, #ec4899); }
+
+    /* pct color matches fill */
+    .pct-purple { color: #c084fc; }
+    .pct-cyan   { color: #67e8f9; }
+    .pct-pink   { color: #f472b6; }
+    .pct-amber  { color: #fcd34d; }
+    .pct-green  { color: #6ee7b7; }
+    .pct-orange { color: #fb923c; }
+
+    /* Bottom accent bar on hover */
+    .skill-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      border-radius: 0 0 10px 10px;
+    }
+    .skill-card:hover::after { opacity: 1; }
+    .cat-purple .skill-card::after { background: linear-gradient(90deg,#7c3aed,#a855f7); }
+    .cat-cyan   .skill-card::after { background: linear-gradient(90deg,#0891b2,#06b6d4); }
+    .cat-pink   .skill-card::after { background: linear-gradient(90deg,#be185d,#ec4899); }
+    .cat-amber  .skill-card::after { background: linear-gradient(90deg,#b45309,#f59e0b); }
+    .cat-green  .skill-card::after { background: linear-gradient(90deg,#047857,#10b981); }
+    .cat-orange .skill-card::after { background: linear-gradient(90deg,#c2410c,#f97316); }
+
+    @media(max-width:600px){
+      .skills-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<section id="skills">
+  <div class="section-label">Technical Skills</div>
+  <h2 class="section-title">My <span>Expertise</span></h2>
+  <div class="section-divider"></div>
+
+  <!-- 1. Programming Languages -->
+  <div class="skills-category cat-purple">
+    <div class="cat-heading">
+      <div class="cat-icon">🐍</div>
+      <span class="cat-title">Programming Languages</span>
+      <div class="cat-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(59,130,246,0.15)">🐍</div>
+            <span class="skill-name">Python</span>
+          </div>
+          <span class="skill-pct pct-purple" data-pct="90">90%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-purple" data-w="90"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(234,179,8,0.12)">☕</div>
+            <span class="skill-name">Java</span>
+          </div>
+          <span class="skill-pct pct-purple" data-pct="75">75%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-purple" data-w="75"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(16,185,129,0.12)">🌿</div>
+            <span class="skill-name">Spring Boot</span>
+          </div>
+          <span class="skill-pct pct-purple" data-pct="70">70%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-purple" data-w="70"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Frontend Technologies -->
+  <div class="skills-category cat-cyan">
+    <div class="cat-heading">
+      <div class="cat-icon">🎨</div>
+      <span class="cat-title">Frontend Technologies</span>
+      <div class="cat-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(249,115,22,0.12)">🌐</div>
+            <span class="skill-name">HTML5</span>
+          </div>
+          <span class="skill-pct pct-cyan">95%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-cyan" data-w="95"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(6,182,212,0.12)">💎</div>
+            <span class="skill-name">CSS3</span>
+          </div>
+          <span class="skill-pct pct-cyan">90%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-cyan" data-w="90"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(56,189,248,0.12)">⚛️</div>
+            <span class="skill-name">React.js</span>
+          </div>
+          <span class="skill-pct pct-cyan">75%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-cyan" data-w="75"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(99,102,241,0.12)">🅱️</div>
+            <span class="skill-name">Bootstrap</span>
+          </div>
+          <span class="skill-pct pct-cyan">90%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-cyan" data-w="90"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(234,179,8,0.12)">⚡</div>
+            <span class="skill-name">JavaScript</span>
+          </div>
+          <span class="skill-pct pct-cyan">85%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-cyan" data-w="85"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Backend & Database -->
+  <div class="skills-category cat-pink">
+    <div class="cat-heading">
+      <div class="cat-icon">🛢️</div>
+      <span class="cat-title">Backend &amp; Database</span>
+      <div class="cat-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(59,130,246,0.12)">🐍</div>
+            <span class="skill-name">Python</span>
+          </div>
+          <span class="skill-pct pct-pink">90%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-pink" data-w="90"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(16,185,129,0.12)">🌿</div>
+            <span class="skill-name">Django</span>
+          </div>
+          <span class="skill-pct pct-pink">85%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-pink" data-w="85"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(236,72,153,0.12)">🐬</div>
+            <span class="skill-name">MySQL</span>
+          </div>
+          <span class="skill-pct pct-pink">85%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-pink" data-w="85"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(251,191,36,0.12)">💛</div>
+            <span class="skill-name">jQuery</span>
+          </div>
+          <span class="skill-pct pct-pink">80%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-pink" data-w="80"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Tools & Others -->
+  <div class="skills-category cat-amber">
+    <div class="cat-heading">
+      <div class="cat-icon">🛠️</div>
+      <span class="cat-title">Tools &amp; Others</span>
+      <div class="cat-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(245,158,11,0.12)">📊</div>
+            <span class="skill-name">MS Office &amp; Excel</span>
+          </div>
+          <span class="skill-pct pct-amber">85%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-amber" data-w="85"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(16,185,129,0.12)">🐍</div>
+            <span class="skill-name">PyCharm</span>
+          </div>
+          <span class="skill-pct pct-amber">88%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-amber" data-w="88"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(99,102,241,0.12)">💻</div>
+            <span class="skill-name">VS Code</span>
+          </div>
+          <span class="skill-pct pct-amber">92%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-amber" data-w="92"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(249,115,22,0.12)">🔀</div>
+            <span class="skill-name">Git</span>
+          </div>
+          <span class="skill-pct pct-amber">80%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-amber" data-w="80"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Full Stack Development -->
+  <div class="skills-category cat-green">
+    <div class="cat-heading">
+      <div class="cat-icon">🔗</div>
+      <span class="cat-title">Full Stack Development</span>
+      <div class="cat-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(16,185,129,0.12)">🖼️</div>
+            <span class="skill-name">Frontend Dev</span>
+          </div>
+          <span class="skill-pct pct-green">88%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-green" data-w="88"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(6,182,212,0.12)">⚙️</div>
+            <span class="skill-name">Backend Dev</span>
+          </div>
+          <span class="skill-pct pct-green">85%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-green" data-w="85"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(168,85,247,0.12)">🔌</div>
+            <span class="skill-name">REST APIs</span>
+          </div>
+          <span class="skill-pct pct-green">82%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-green" data-w="82"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Digital Marketing -->
+  <div class="skills-category cat-orange">
+    <div class="cat-heading">
+      <div class="cat-icon">📣</div>
+      <span class="cat-title">Digital Marketing</span>
+      <div class="cat-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(249,115,22,0.12)">📈</div>
+            <span class="skill-name">Digital Marketing</span>
+          </div>
+          <span class="skill-pct pct-orange">70%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-orange" data-w="70"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-top">
+          <div class="skill-name-wrap">
+            <div class="skill-icon" style="background:rgba(236,72,153,0.12)">📱</div>
+            <span class="skill-name">Social Media</span>
+          </div>
+          <span class="skill-pct pct-orange">72%</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill fill-orange" data-w="72"></div></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // Animate bars on load using IntersectionObserver
+  const fills = document.querySelectorAll('.skill-fill');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const w = e.target.getAttribute('data-w');
+        e.target.style.width = w + '%';
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  fills.forEach(f => obs.observe(f));
+</script>
+</body>
+</html>

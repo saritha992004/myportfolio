@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya Taxi — Ride Reimagined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #3200e8;
+  --red2: #FF1A35;
+  --red3: #FF4D5E;
+  --red-glow: rgba(232,0,29,0.35);
+  --black: #da14a8;
+  --dark1: #0D0D10;
+  --dark2: #13131A;
+  --dark3: #1A1A24;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+  --white: #FFFFFF;
+  --off-white: #E8E8EE;
+  --muted: #6B6B80;
+  --muted2: #4A4A5A;
+  --gold: #F5C842;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── CURSOR ─── */
+.cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--red);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+  mix-blend-mode: normal;
+}
+.cursor-ring {
+  position: fixed;
+  width: 40px; height: 40px;
+  border: 1.5px solid rgba(232,0,29,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: all 0.15s ease;
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--red); }
+
+/* ─── NAV ─── */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 0 5%;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s, backdrop-filter 0.4s;
+}
+.nav.scrolled {
+  background: rgba(6,6,8,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 40px; height: 40px;
+  background: var(--red);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 60%);
+}
+.logo-wordmark {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--white);
+}
+.logo-wordmark em {
+  color: var(--red);
+  font-style: normal;
+}
+
+.nav-links {
+  display: flex; gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+
+.nav-right { display: flex; align-items: center; gap: 14px; }
+
+.pill-btn {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  padding: 10px 22px;
+  border-radius: 100px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px;
+  letter-spacing: 0.02em;
+  transition: all 0.25s;
+  box-shadow: 0 0 25px rgba(232,0,29,0.35);
+}
+.pill-btn:hover {
+  background: var(--red2);
+  box-shadow: 0 0 40px rgba(232,0,29,0.55);
+  transform: translateY(-1px);
+}
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Noise texture overlay */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 80% at 65% 50%, rgba(232,0,29,0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 50% at 10% 20%, rgba(232,0,29,0.06) 0%, transparent 50%),
+    linear-gradient(180deg, #060608 0%, #0D0008 50%, #060608 100%);
+}
+
+/* Grid lines background */
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 75%);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 120px 5% 80px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.hero-left { max-width: 600px; }
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(232,0,29,0.1);
+  border: 1px solid rgba(232,0,29,0.25);
+  border-radius: 100px;
+  padding: 6px 16px 6px 8px;
+  margin-bottom: 32px;
+  animation: fadeUp 0.7s 0.1s ease-out both;
+}
+.tag-dot {
+  width: 22px; height: 22px;
+  background: var(--red);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.hero-tag span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red3);
+}
+
+.hero-h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(52px, 6vw, 90px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 28px;
+  animation: fadeUp 0.7s 0.2s ease-out both;
+}
+.hero-h1 .line1 { display: block; color: var(--off-white); }
+.hero-h1 .line2 {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(231, 118, 13, 0.3);
+}
+.hero-h1 .line3 {
+  display: block;
+  background: linear-gradient(90deg, var(--red) 0%, var(--red3) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-desc {
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 420px;
+  margin-bottom: 44px;
+  animation: fadeUp 0.7s 0.3s ease-out both;
+}
+.hero-desc strong { color: var(--off-white); font-weight: 500; }
+
+.hero-actions {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 60px;
+  animation: fadeUp 0.7s 0.4s ease-out both;
+}
+
+.btn-primary-hero {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  padding: 15px 32px;
+  border-radius: 100px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 9px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 30px rgba(232,0,29,0.4);
+  transition: all 0.3s;
+  position: relative; overflow: hidden;
+}
+.btn-primary-hero::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  transition: left 0.5s;
+}
+.btn-primary-hero:hover::before { left: 100%; }
+.btn-primary-hero:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px rgba(232,0,29,0.55);
+}
+
+.btn-ghost-hero {
+  background: var(--glass);
+  color: var(--off-white);
+  border: 1px solid var(--glass-border);
+  padding: 15px 28px;
+  border-radius: 100px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 9px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s;
+}
+.btn-ghost-hero:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.2);
+  transform: translateY(-1px);
+}
+
+.hero-stats {
+  display: flex; gap: 36px;
+  animation: fadeUp 0.7s 0.5s ease-out both;
+}
+.h-stat { border-left: 2px solid var(--red); padding-left: 14px; }
+.h-stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.h-stat-num em { color: var(--red); font-style: normal; }
+.h-stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+
+/* Hero Right — Visual */
+.hero-right {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 1s 0.4s ease-out both;
+}
+
+.hero-car-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* Glowing orb behind car */
+.car-orb {
+  position: absolute;
+  width: 380px; height: 380px;
+  background: radial-gradient(circle, rgba(232,0,29,0.18) 0%, transparent 70%);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: orb-pulse 3s ease-in-out infinite;
+}
+
+@keyframes orb-pulse {
+  0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+  50% { transform: translate(-50%,-50%) scale(1.1); opacity: 1; }
+}
+
+.car-svg {
+  width: 100%;
+  max-width: 540px;
+  display: block;
+  margin: 0 auto;
+  animation: float-car 5s ease-in-out infinite;
+  filter: drop-shadow(0 30px 60px rgba(232,0,29,0.3));
+}
+
+@keyframes float-car {
+  0%,100% { transform: translateY(0px) rotate(-1deg); }
+  50% { transform: translateY(-18px) rotate(1deg); }
+}
+
+/* Floating cards on hero */
+.float-card {
+  position: absolute;
+  background: rgba(13,13,16,0.85);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 14px 18px;
+  backdrop-filter: blur(20px);
+  white-space: nowrap;
+}
+.float-card-1 {
+  top: 10%;
+  right: -5%;
+  animation: float-card1 4s ease-in-out infinite;
+}
+.float-card-2 {
+  bottom: 15%;
+  left: -5%;
+  animation: float-card2 5s ease-in-out infinite;
+}
+@keyframes float-card1 {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes float-card2 {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+.fc-label { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.fc-value { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+.fc-value .green { color: #22C55E; }
+.fc-value .red { color: var(--red); }
+.fc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* Rating stars */
+.fc-stars { color: var(--gold); font-size: 12px; letter-spacing: 2px; margin-bottom: 3px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ─── MARQUEE TICKER ─── */
+.ticker {
+  background: var(--red);
+  padding: 14px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+.ticker-inner {
+  display: inline-flex;
+  animation: ticker-scroll 22s linear infinite;
+  gap: 0;
+}
+.ticker-item {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0 28px;
+}
+.ticker-sep { opacity: 0.5; }
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ─── SECTION SHARED ─── */
+.section {
+  padding: 110px 5%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.section-full { padding: 110px 5%; }
+.section-full .section-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  width: 24px; height: 2px;
+  background: var(--red);
+}
+
+.section-h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(34px, 4vw, 56px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-bottom: 16px;
+}
+.section-h2 span { color: var(--red); }
+
+.section-sub {
+  font-size: 16px;
+  font-weight: 300;
+  color: var(--muted);
+  max-width: 460px;
+  line-height: 1.7;
+}
+
+/* ─── BOOKING SECTION ─── */
+.booking-section {
+  background: var(--dark1);
+  padding: 110px 5%;
+}
+.booking-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.booking-form-card {
+  background: var(--dark2);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 44px;
+  position: relative;
+  overflow: hidden;
+}
+.booking-form-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red), var(--red3), transparent);
+}
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+
+.fgroup label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.fgroup input, .fgroup select {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(7, 233, 74, 0.08);
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--white);
+  outline: none;
+  transition: all 0.25s;
+  appearance: none;
+}
+.fgroup input::placeholder { color: var(--muted2); }
+.fgroup input:focus, .fgroup select:focus {
+  border-color: rgba(232,0,29,0.5);
+  background: rgba(232,0,29,0.05);
+  box-shadow: 0 0 0 3px rgba(232,0,29,0.08);
+}
+.fgroup select option { background: var(--dark2); }
+
+.input-icon-wrap { position: relative; }
+.input-icon-wrap input { padding-left: 42px; }
+.input-icon {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.form-submit {
+  width: 100%; margin-top: 8px;
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  padding: 16px;
+  border-radius: 12px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(232,0,29,0.35);
+  transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.form-submit:hover {
+  background: var(--red2);
+  box-shadow: 0 12px 40px rgba(232,0,29,0.5);
+  transform: translateY(-2px);
+}
+
+/* right side services */
+.services-stack { display: flex; flex-direction: column; gap: 14px; }
+
+.svc-row {
+  background: var(--dark2);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 20px 24px;
+  display: flex; align-items: center; gap: 18px;
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.svc-row::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--red);
+  border-radius: 2px;
+  transform: scaleY(0);
+  transition: transform 0.3s;
+}
+.svc-row:hover::before { transform: scaleY(1); }
+.svc-row:hover {
+  background: rgba(232,0,29,0.06);
+  border-color: rgba(232,0,29,0.2);
+  transform: translateX(4px);
+}
+
+.svc-ico {
+  width: 48px; height: 48px;
+  background: rgba(232,0,29,0.1);
+  border: 1px solid rgba(232,0,29,0.2);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.svc-info { flex: 1; }
+.svc-name { font-weight: 600; font-size: 15px; margin-bottom: 3px; }
+.svc-desc { font-size: 13px; color: var(--muted); font-weight: 300; }
+.svc-price {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--red3);
+  letter-spacing: -0.02em;
+}
+
+/* ─── FEATURES / WHY ─── */
+.features-bg { background: var(--black); }
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 60px;
+}
+
+.feat-card {
+  background: var(--dark2);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 32px;
+  transition: all 0.35s;
+  position: relative; overflow: hidden;
+  group: true;
+}
+.feat-card:hover {
+  border-color: rgba(232,0,29,0.25);
+  background: var(--dark3);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(232,0,29,0.1);
+}
+.feat-card-glow {
+  position: absolute;
+  width: 150px; height: 150px;
+  background: radial-gradient(circle, rgba(232,0,29,0.15) 0%, transparent 70%);
+  top: -40px; right: -40px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.feat-card:hover .feat-card-glow { opacity: 1; }
+
+.feat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted2);
+  margin-bottom: 20px;
+}
+.feat-icon-wrap {
+  width: 54px; height: 54px;
+  background: rgba(232,0,29,0.1);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  margin-bottom: 20px;
+  transition: background 0.3s;
+}
+.feat-card:hover .feat-icon-wrap { background: rgba(232,0,29,0.18); }
+
+.feat-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+.feat-body { font-size: 14px; color: var(--muted); line-height: 1.7; font-weight: 300; }
+
+/* ─── PROCESS ─── */
+.process-bg { background: var(--dark1); }
+.process-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: 70px;
+  position: relative;
+}
+.process-steps::before {
+  content: '';
+  position: absolute;
+  top: 42px; left: 12%; right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--red), var(--red), transparent);
+  opacity: 0.25;
+}
+.proc-step { text-align: center; padding: 0 20px; }
+.proc-num-wrap {
+  width: 84px; height: 84px;
+  margin: 0 auto 24px;
+  position: relative;
+}
+.proc-num {
+  width: 100%; height: 100%;
+  background: var(--dark2);
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--white);
+  position: relative; z-index: 1;
+  transition: all 0.3s;
+}
+.proc-step:hover .proc-num {
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 0 40px rgba(232,0,29,0.5);
+}
+.proc-ring {
+  position: absolute; inset: -6px;
+  border: 2px dashed rgba(232,0,29,0.25);
+  border-radius: 50%;
+  animation: spin-ring 12s linear infinite;
+}
+@keyframes spin-ring { to { transform: rotate(360deg); } }
+.proc-step h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.proc-step p { font-size: 13px; color: var(--muted); line-height: 1.6; font-weight: 300; }
+
+/* ─── FLEET ─── */
+.fleet-bg { background: var(--black); }
+.fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-top: 60px;
+}
+.fleet-card {
+  background: var(--dark2);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all 0.35s;
+}
+.fleet-card:hover {
+  border-color: rgba(232,0,29,0.3);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+.fleet-thumb {
+  height: 175px;
+  background: linear-gradient(135deg, #160008 0%, #1F000A 50%, #0D0005 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px;
+  position: relative; overflow: hidden;
+}
+.fleet-thumb::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(232,0,29,0.1), transparent 70%);
+}
+.fleet-badge {
+  position: absolute;
+  top: 14px; right: 14px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+.fleet-body { padding: 24px; }
+.fleet-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.fleet-specs {
+  display: flex; gap: 14px;
+  margin-bottom: 18px;
+}
+.fleet-spec {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fleet-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 18px;
+}
+.fleet-price-block .p-label { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.fleet-price-block .p-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--red3);
+}
+.fleet-price-block .p-val small { font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--muted); font-weight: 400; }
+.fleet-book-btn {
+  background: rgba(232,0,29,0.1);
+  color: var(--red3);
+  border: 1px solid rgba(232,0,29,0.25);
+  padding: 9px 20px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.fleet-book-btn:hover {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+  box-shadow: 0 5px 20px rgba(232,0,29,0.35);
+}
+
+/* ─── REVIEWS ─── */
+.reviews-bg { background: var(--dark1); }
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-top: 60px;
+}
+.review-card {
+  background: var(--dark2);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 28px;
+  transition: all 0.3s;
+}
+.review-card:hover {
+  border-color: rgba(232,0,29,0.2);
+  transform: translateY(-4px);
+}
+.rv-stars { margin-bottom: 14px; }
+.rv-stars span {
+  font-size: 14px;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.rv-text { font-size: 14px; color: #BBB; line-height: 1.75; font-weight: 300; margin-bottom: 22px; }
+.rv-author { display: flex; align-items: center; gap: 12px; }
+.rv-avatar {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--red), var(--red3));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.rv-name { font-weight: 600; font-size: 14px; }
+.rv-loc { font-size: 12px; color: var(--muted); }
+.rv-quote {
+  margin-left: auto;
+  font-family: 'Syne', sans-serif;
+  font-size: 50px;
+  color: var(--red);
+  opacity: 0.12;
+  line-height: 1;
+  align-self: flex-start;
+}
+
+/* ─── CTA STRIP ─── */
+.cta-strip {
+  background: var(--red);
+  padding: 80px 5%;
+  position: relative; overflow: hidden;
+}
+.cta-strip::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,0,0,0.2) 0%, transparent 50%, rgba(0,0,0,0.1) 100%);
+}
+.cta-strip::after {
+  content: '🚕';
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 200px;
+  opacity: 0.06;
+}
+.cta-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  position: relative; z-index: 1;
+  flex-wrap: wrap;
+}
+.cta-left h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(30px, 4vw, 52px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-bottom: 10px;
+}
+.cta-left p { font-size: 16px; opacity: 0.8; font-weight: 300; }
+.cta-right { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
+.cta-phone {
+  font-family: 'Syne', sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.btn-cta-white {
+  background: var(--white);
+  color: var(--red);
+  border: none;
+  padding: 14px 32px;
+  border-radius: 100px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: all 0.3s;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+}
+.btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(0,0,0,0.35); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--dark1);
+  padding: 70px 5% 30px;
+  border-top: 1px solid var(--glass-border);
+}
+.footer-top {
+  max-width: 1400px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2.5fr 1fr 1fr 1.2fr;
+  gap: 50px;
+  padding-bottom: 50px;
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: 30px;
+}
+.footer-brand-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 300;
+  margin-top: 16px;
+  max-width: 280px;
+}
+.footer-col h5 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red3);
+  margin-bottom: 18px;
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 10px; }
+.footer-col ul li a {
+  font-size: 13.5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+  font-weight: 300;
+}
+.footer-col ul li a:hover { color: var(--white); }
+.footer-contact-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 300;
+}
+.contact-ico {
+  width: 30px; height: 30px;
+  background: rgba(232,0,29,0.1);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.footer-bottom {
+  max-width: 1400px; margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--muted2);
+}
+.footer-bottom span { color: var(--red); font-weight: 600; }
+
+/* ─── WHATSAPP ─── */
+.wa-float {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  z-index: 90;
+  width: 56px; height: 56px;
+  background: #25D366;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(37,211,102,0.4);
+  animation: wa-pop 0.5s 1s ease-out both, wa-float 3s 1.5s ease-in-out infinite;
+}
+@keyframes wa-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes wa-float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1024px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-right { display: none; }
+  .booking-inner { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  .fleet-grid { grid-template-columns: 1fr 1fr; }
+  .reviews-grid { grid-template-columns: 1fr 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:768px) {
+  .nav-links { display: none; }
+  .process-steps { grid-template-columns: 1fr 1fr; }
+  .process-steps::before { display: none; }
+  .features-grid { grid-template-columns: 1fr; }
+  .fleet-grid { grid-template-columns: 1fr; }
+  .reviews-grid { grid-template-columns: 1fr; }
+  .cta-inner { flex-direction: column; align-items: flex-start; }
+  .cta-right { align-items: flex-start; }
+  .footer-top { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ─── NAV ─── -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">
+    <div class="logo-mark">🚕</div>
+    <span class="logo-wordmark">MAYA<em>TAXI</em></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#booking">Booking</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#fleet">Fleet</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <a href="tel:9360347215" class="pill-btn">📞 Call Now</a>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<sectionhrog="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-tag">
+        <div class="tag-dot">🚗</div>
+        <span>Available 24/7 · Across Tamil Nadu</span>
+      </div>
+
+      <h1 class="hero-h1">
+        <span class="line1">RIDE IN</span>
+        <span class="line2">COMFORT &</span>
+        <span class="line3">STYLE.</span>
+      </h1>
+
+      <p class="hero-desc">
+        <strong>Maya Taxi</strong> — Hosur's most trusted cab service. Professional drivers, spotless vehicles, <strong>guaranteed on-time</strong> arrival.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#booking" class="btn-primary-hero">
+          <span>Book a Ride</span>
+          <span>→</span>
+        </a>
+        <a href="tel:9360347215" class="btn-ghost-hero">
+          <span>ecceubeb2bhdan>
+          <span>9360347215</span>
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="h-stat">
+          <div class="h-stat-num">5<em>K</em>+</div>
+          <div class="h-stat-label">Rides completed</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-num">4.9<em>★</em></div>
+          <div class="h-stat-label">Average rating</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-num">50<em>+</em></div>
+          <div class="h-stat-label">Vehicles fleet</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-car-wrap">
+        <div class="car-orb"></div>
+
+        <!-- Floating info cards -->
+        <div class="float-card float-card-1">
+          <div class="fc-stars">★★★★★</div>
+          <div class="fc-value">4.9 Rating</div>
+          <div class="fc-sub">5,000+ verified reviews</div>
+        </div>
+
+        <div class="float-card float-card-2">
+          <div class="fc-label">Next available ride</div>
+          <div class="fc-value"><span class="green">● LIVE</span> hejdjjbjp0jecigtbc7gibegneichsp;3 min</div>
+          <div class="fc-sub">Driver nearby your area</div>
+        </div>
+
+        <!-- Modern SVG Car -->
+        <svg class="car-svg" viewBox="0 0 560 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shadow -->
+          <ellipse cx="280" cy="268" rx="220" ry="14" fill="rgba(232,0,29,0.15)"/>
+          <!-- Main Body -->
+          <rect x="30" y="155" width="500" height="95" rx="22" fill="#CC0000"/>
+          <!-- Body highlight -->
+          <rect x="30" y="155" width="500" height="30" rx="22" fill="rgba(255,255,255,0.08)"/>
+          <!-- Roof -->
+          <path d="M125 155 C138 108, 170 82, 210 76 L350 76 C390 76, 422 102, 435 155Z" fill="#AA0000"/>
+          <!-- Roof highlight line -->
+          <path d="M150 155 C162 115, 190 95, 225 89 L335 89 C370 89, 398 110, 410 155Z" fill="rgba(255,255,255,0.04)"/>
+          <!-- Windows -->
+          <rect x="148" y="90" width="92" height="58" rx="9" fill="rgba(20,40,80,0.95)"/>
+          <rect x="252" y="90" width="158" height="58" rx="9" fill="rgba(20,40,80,0.95)"/>
+          <!-- Window inner shine -->
+          <rect x="153" y="95" width="49" height="24" rx="5" fill="rgba(255,255,255,0.12)"/>
+          <rect x="257" y="95" width="60" height="24" rx="5" fill="rgba(255,255,255,0.12)"/>
+          <!-- Window frame -->
+          <rect x="148" y="90" width="92" height="58" rx="9" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <rect x="252" y="90" width="158" height="58" rx="9" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <!-- Center pillar -->
+          <rect x="240" y="90" width="12" height="58" fill="#AA0000"/>
+          <!-- MAYA TAXI Sign -->
+          <rect x="210" y="58" width="140" height="30" rx="6" fill="#FFD700"/>
+          <rect x="212" y="60" width="136" height="26" rx="5" fill="#FFC800"/>
+          <text x="280" y="79" text-anchor="middle" font-family="'Syne', sans-serif" font-size="15" font-weight="800" fill="#1A0000" letter-spacing="3">MAYA TAXI</text>
+          <!-- Door dividers -->
+          <rect x="245" y="157" width="2" height="88" rx="1" fill="rgba(0,0,0,0.4)"/>
+          <rect x="360" y="157" width="2" height="88" rx="1" fill="rgba(0,0,0,0.4)"/>
+          <!-- Door handles -->
+          <rect x="190" y="200" width="34" height="9" rx="5" fill="rgba(0,0,0,0.35)"/>
+          <rect x="270" y="200" width="34" height="9" rx="5" fill="rgba(0,0,0,0.35)"/>
+          <rect x="375" y="200" width="34" height="9" rx="5" fill="rgba(0,0,0,0.35)"/>
+          <!-- Side stripe -->
+          <rect x="30" y="205" width="500" height="8" rx="0" fill="rgba(0,0,0,0.2)"/>
+          <!-- Front bumper -->
+          <rect x="470" y="225" width="62" height="22" rx="8" fill="#990000"/>
+          <!-- Back bumper -->
+          <rect x="28" y="225" width="62" height="22" rx="8" fill="#990000"/>
+          <!-- Front grille -->
+          <rect x="500" y="195" width="32" height="25" rx="4" fill="rgba(0,0,0,0.5)"/>
+          <line x1="506" y1="199" x2="506" y2="216" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+          <line x1="514" y1="199" x2="514" y2="216" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+          <line x1="522" y1="199" x2="522" y2="216" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+          <!-- Headlights -->
+          <ellipse cx="516" cy="175" rx="24" ry="13" fill="#FFEE88" opacity="0.9"/>
+          <ellipse cx="518" cy="175" rx="16" ry="9" fill="white" opacity="0.6"/>
+          <!-- Headlight beam -->
+          <ellipse cx="560" cy="195" rx="40" ry="12" fill="rgba(255,240,100,0.06)"/>
+          <!-- Tail lights -->
+          <rect x="28" y="165" width="20" height="35" rx="5" fill="#FF2222" opacity="0.85"/>
+          <rect x="30" y="167" width="16" height="31" rx="4" fill="#FF4444" opacity="0.6"/>
+          <!-- Wheels -->
+          <circle cx="148" cy="253" r="46" fill="#111"/>
+          <circle cx="148" cy="253" r="32" fill="#1C1C1C"/>
+          <circle cx="148" cy="253" r="20" fill="#CC0000"/>
+          <circle cx="148" cy="253" r="10" fill="#111"/>
+          <line x1="148" y1="221" x2="148" y2="285" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+          <line x1="116" y1="253" x2="180" y2="253" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+          <circle cx="412" cy="253" r="46" fill="#111"/>
+          <circle cx="412" cy="253" r="32" fill="#1C1C1C"/>
+          <circle cx="412" cy="253" r="20" fill="#CC0000"/>
+          <circle cx="412" cy="253" r="10" fill="#111"/>
+          <line x1="412" y1="221" x2="412" y2="285" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+          <line x1="380" y1="253" x2="444" y2="253" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+          <!-- Ground glow -->
+          <ellipse cx="280" cy="263" rx="190" ry="8" fill="rgba(232,0,29,0.1)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TICKER ─── -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">🚕 Maya Taxi</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">24/7 Service</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">Safe &Am
+       Reliable</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">Airport Transfer</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">Outstation Trips</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">₹10/km Starting</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">4.9★ Rated</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">Trained Drivers</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">GPS Tracked</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <!-- Duplicate for seamless loop -->
+    <span class="ticker-item">🚕 Maya Taxi</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">24/7 Service</span>
+    <span class="ticker-item ticker-sep">✦</spapan class="ticker-item">Safe a,pio; Reliable</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">Airport Transfer</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">Outstation Trips</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">₹10/km Starting</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">4.9★ Rated</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">Trained Drivers</span>
+    <span class="ticker-item ticker-sep">✦</span>
+    <span class="ticker-item">GPS Tracked</span>
+    <span class="ticker-item ticker-sep">✦</span>
+  </div>
+</div>
+
+<!-- ─── BOOKING ─── -->
+<section class="booking-section" id="booking">
+  <div class="booking-inner">
+    <div>
+      <div class="eyebrow">Book Your Ride</div>
+      <h2 class="section-h2">Fast animateCount<br><span>Instant</span> Booking</h2>
+      <p class="section-sub" style="margin-bottom:40px">Fill the form and we'll confirm your driver in minutes. Simple, transparent, no surprises.</p>
+
+      <div class="booking-form-card">
+        <div class="form-grid">
+          <div class="fgroup full">
+            <label>Your Full Name</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" placeholder="Enter your name">
+            </div>
+          </div>
+          <div class="fgroup">
+            <label>Phone Number</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">📱</span>
+              <input type="tel" placeholder="9XXXXXXXXX">
+            </div>
+          </div>
+          <div class="fgroup">
+            <label>Vehicle Type</label>
+            <select>
+              <option>Sedan (4 Seater)</option>
+              <option>SUV — Innova (7 Seater)</option>
+              <option>Tempo Traveller (15 Seater)</option>
+            </select>
+          </div>
+          <div class="fgroup full">
+            <label>Pickup Location</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">📍</span>
+              <input type="text" placeholder="Where should we pick you up?">
+            </div>
+          </div>
+          <div class="fgroup full">
+            <label>Drop Location</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">🏁</span>
+              <input type="text" placeholder="Where are you heading?">
+            </div>
+          </div>
+          <div class="fgroup">
+            <label>Date</label>
+            <input type="date">
+          </div>
+          <div class="fgroup">
+            <label>Pickup Time</label>
+            <input type="time">
+          </div>
+        </div>
+        <button class="form-submit" onclick="alert('✅ Booking confirmed! Maya Taxi will contact you shortly.')">
+          <span>Confirm My Booking</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="services">
+      <div class="eyebrow">Our Services</div>
+      <h2 class="section-h2" style="margin-bottom:32px">What We<br><span>Offer</span></h2>
+      <div class="services-stack">
+        <div class="svc-row">
+          <div class="svc-ico">🏙️</div>
+          <div class="svc-info">
+            <div class="svc-name">City Cab</div>
+            <div class="svc-desc">Within Chennai — airport, station, any destination</div>
+          </div>
+          <div class="svc-price">₹10<small style="font-size:12px;color:var(--muted);font-family:'DM Sans'">/km</small></div>
+        </div>
+        <div class="svc-row">
+          <div class="svc-ico">✈️</div>
+          <div class="svc-info">
+            <div class="svc-name">Airport Transfer</div>
+            <div class="svc-desc">Flight-tracked on-time pickup &hai ho2irfiojyoiqwdidud`9qsyhs drop, guaranteed</div>
+          </div>
+          <div class="svc-price">₹599</div>
+        </div>
+        <div class="svc-row">
+          <div class="svc-ico">🗺️</div>
+          <div class="svc-info">
+            <div class="svc-name">Outstation</div>
+            <div class="svc-desc">Comfortable rides to any city across Tamil Nadu</div>
+          </div>
+          <div class="svc-price">₹12<small style="font-size:12px;color:var(--muted);font-family:'DM Sans'">/km</small></div>
+        </div>
+        <div class="svc-row">
+          <div class="svc-ico">🏛️</div> nuiuhgiu
+          <div class="svc-info">
+            <div class="svc-name">Tour Packages</lones
+
+            Location class="svc-desc">Full-day sightseeing — driver + fuel + AC included</div>
+          </div>
+          <div class="svc-price">₹1,499</div>
+        </div>
+        <div class="svc-row">
+          <div class="svc-ico">💼</div>
+          <div class="svc-info">
+            <div class="svc-name">Corporate Cabs</div>
+            <div class="svc-desc">Monthly contracts, bulk discounts, invoice billing</div>
+          </div>
+          <div class="svc-price">Custom</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURES ─── -->
+<section class="section features-bg" id="about">
+  <div class="eyebrow">Why Choose Us</div>
+  <h2 class="section-h2">Built on <span>Trust.</span><br>Driven by Care.</h2>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-card-glow"></div>
+      <div class="feat-num">01</div>
+      <div class="feat-icon-wrap">🛡️</div>
+      <h3 class="feat-title">100% Safe Rides</h3>
+      <p class="feat-body">Every driver is background-verified. Vehicles are GPS-tracked in real-time. Your safety is our non-negotiable.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-glow"></div>
+      <div class="feat-num">02</div>
+      <div class="feat-icon-wrap">⏱️</div>
+      <h3 class="feat-title">On-Time, Every Time</h3>
+      <p class="feat-body">We guarantee punctuality. If your driver is late, your ride is free. That's our commitment to you.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-glow"></div>
+      <div class="feat-num">03</div>
+      <div class="feat-icon-wrap">💳</div>
+      <h3 class="feat-title">Zero Hidden Costs</h3>
+      <p class="feat-body">Price is confirmed before your trip starts. No surge pricing. No surprises. Just honest, fair fares.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-glow"></div>
+      <div class="feat-num">04</div>
+      <div class="feat-icon-wrap">✨</div>
+      <h3 class="feat-title">Spotless Vehicles</h3>
+      <p class="feat-body">Sanitized daily. AC always working. Clean seats, fresh interiors — premium comfort at every price point.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-glow"></div>
+      <div class="feat-num">05</div>
+      <div class="feat-icon-wrap">🎓</div>
+      <h3 class="feat-title">Professional Drivers</h3>
+      <p class="feat-body">Uniformed, polite, trained. Our drivers know Chennai like the back of their hand — and treat you with respect.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-glow"></div>
+      <div class="feat-num">06</div>
+      <div class="feat-icon-wrap">📲</div>
+      <h3 class="feat-title">3-Step Booking</h3>
+      <p class="feat-body">Call, WhatsApp, or book online — driver confirmed in minutes. No app needed. Ease of service from day one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROCESS ─── -->
+<section class="section-full process-bg">
+  <div class="section-inner section">
+    <div class="eyebrow">How It Works</div>
+    <h2 class="section-h2">Ready in <span>4 Steps</span></h2>
+    <div class="process-steps">
+      <div class="proc-step">
+        <div class="proc-num-wrap">
+          <div class="proc-ring"></div>
+          <div class="proc-num">1</div>
+        </div>
+        <h3>Call or Book</h3>
+        <p>Call us directly or fill our quick online booking form. Available 24/7, every day of the year.</p>
+      </div>
+      <div class="proc-step">
+        <div class="proc-num-wrap">
+          <div class="proc-ring" style="animation-direction:reverse"></div>
+          <div class="proc-num">2</div>
+        </div>
+        <h3>Share Details</h3>
+        <p>Tell us your pickup, destination, date and time. We'll suggest the best vehicle for your trip.</p>
+      </div>
+      <div class="proc-step">
+        <div class="proc-num-wrap">
+          <div class="proc-ring"></div>
+          <div class="proc-num">3</div>
+        </div>
+        <h3>Receive Confirmation</h3>
+        <p>Driver name, vehicle number and contact sent to your phone — so you know exactly who's coming.</p>
+      </div>
+      <div class="proc-step">
+        <div class="proc-num-wrap">
+          <div class="proc-ring" style="animation-direction:reverse"></div>
+          <div class="proc-num">4</div>
+        </div>
+        <h3>Enjoy Your Ride</h3>
+        <p>Sit back in a clean, AC cab. Arrive at your destination safe, on time, and stress-free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FLEET ─── -->
+<section class="section fleet-bg" id="fleet">
+  <div class="eyebrow">Our Fleet</div>
+  <h2 class="section-h2">Choose Your <span>Vehicle</span></h2>
+  <p class="section-sub">Every vehicle is well-maintained, GPS-tracked and driven by a verified professional.</p>
+
+  <div class="fleet-grid">
+    <div class="fleet-card">
+      <div class="fleet-thumb">
+        🚗
+        <div class="fleet-badge">Most Popular</div>
+      </div>
+      <div class="fleet-body">
+        <div class="fleet-name">Sedan</div>
+        <div class="fleet-specs">
+          <div class="fleet-spec">🪑 4 Seats</div>
+          <div class="fleet-spec">❄️ Full AC</div>
+          <div class="fleet-spec">🧳 2 Bags</div>
+        </div>
+        <div class="fleet-footer">
+          <div class="fleet-price-block">
+            <div class="p-label">Starting from</div>
+            <div class="p-val">₹10<small>/km</small></div>
+          </div>
+          <button class="fleet-book-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Book Now</button>
+        </div>
+      </div>
+    </div>
+    <div class="fleet-card">
+      <div class="fleet-thumb">
+        🚙
+        <div class="fleet-badge" style="background:var(--dark3);border:1px solid var(--glass-border)">Premium</div>
+      </div>
+      <div class="fleet-body">
+        <div class="fleet-name">SUV — Innova / Ertiga</div>
+        <div class="fleet-specs">
+          <div class="fleet-spec">🪑 6-7 Seats</div>
+          <div class="fleet-spec">❄️ Full AC</div>
+          <div class="fleet-spec">🧳 4 Bags</div>
+        </div>
+        <div class="fleet-footer">
+          <div class="fleet-price-block">
+            <div class="p-label">Starting from</div>
+            <div class="p-val">₹14<small>/km</small></div>
+          </div>
+          <button class="fleet-book-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Book Now</button>
+        </div>
+      </div>
+    </div>
+    <div class="fleet-card">
+      <div class="fleet-thumb">
+        🚐
+        <div class="fleet-badge" style="background:var(--dark3);border:1px solid var(--glass-border)">Group</div>
+      </div>
+      <div class="fleet-body">
+        <div class="fleet-name">Tempo Traveller</div>
+        <div class="fleet-specs">
+          <div class="fleet-spec">🪑 12-15 Seats</div>
+          <div class="fleet-spec">❄️ Full AC</div>
+          <div class="fleet-spec">🧳 Large</div>
+        </div>
+        <div class="fleet-footer">
+          <div class="fleet-price-block">
+            <div class="p-label">Starting from</div>
+            <div class="p-val">₹20<small>/km</small></div>
+          </div>
+          <button class="fleet-book-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REVIEWS ─── -->
+<section class="section-full reviews-bg">
+  <div class="section-inner section">
+    <div class="eyebrow">Customer Reviews</div>
+    <h2 class="section-h2">What People<br><span>Are Saying</span></h2>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="rv-stars"><span>★★★★★</span></div>
+        <p class="rv-text">Maya Taxi has been my go-to for airport transfers. The driver was waiting even before I landed, tracked my flight. This kind of service is rare in Chennai.</p>
+        <div class="rv-author">
+          <div class="rv-avatar">R</div>
+          <div>
+            <div class="rv-name">Ramesh Kumar</div>
+            <div class="rv-loc">T.Nagar, Chennai</div>
+          </div>
+          <div class="rv-quote">"</div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="rv-stars"><span>★★★★★</span></div>
+        <p class="rv-text">Booked an SUV for a family trip to Pondicherry. Spotless car, very professional driver, price was exactly what was quoted. No surprises — just a great experience.</p>
+        <div class="rv-author">
+          <div class="rv-avatar">P</div>
+          <div>
+            <div class="rv-name">Priya Lakshmi</div>
+            <div class="rv-loc">Anna Nagar, Chennai</div>
+          </div>
+          <div class="rv-quote">"</div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="rv-stars"><span>★★★★★</span></div>
+        <p class="rv-text">Our office uses Maya Taxi for daily employee drops. The corporate billing is seamless, drivers are always on time, and the vehicles are always clean. Highly recommended!</p>
+        <div class="rv-author">
+          <div class="rv-avatar">M</div>
+          <div>
+            <div class="rv-name">Murugan S.</div>
+            <div class="rv-loc">Velachery, Chennai</div>
+          </div>
+          <div class="rv-quote">"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA STRIP ─── -->
+<div class="cta-strip" id="contact">
+  <div class="cta-inner">
+    <div class="cta-left">
+      <h2>Ready to Ride<br>with Maya Taxi?</h2>
+      <p>Call us anytime — we're available 24 hours, 7 days a week.</p>
+    </div>
+    <div class="cta-right">
+      <div class="cta-phone">📞 9360347215</div>
+      <a href="tel:9360347215" class="btn-cta-white">
+        <span>Call amo[1keo1ke1bbjh1dbiuydi2ndmq 1poek2oej2mn1oieji1n1eqvduqwwdyqiu] Book Now</span>
+        <span>→</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <a href="#" class="nav-logo" style="text-decoration:none">
+        <div class="logo-mark">🚕</div>
+        <span class="logo-wordmark">MAYA<em>TAXI</em></span>
+      </a>
+      <p class="footer-brand-desc">Hosur's most trusted taxi service. Safe rides, professional drivers, and guaranteed on-time arrival — every single trip.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Services</h5>
+      <ul>
+        <li><a href="#">City Cab</a></li>
+        <li><a href="#">Airport Transfer</a></li>
+        <li><a href="#">Outstation</a></li>
+        <li><a href="#">Tour Packages</a></li>
+        <li><a href="#">Corporate Cabs</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Our Fleet</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+      </ul>
+    </div>
+    <div class="footer-col" id="contact-footer">
+      <h5>Contact</h5>
+      <div class="footer-contact-item">
+        <div class="contact-ico">📞</div>
+        <span>9360347215</span>
+      </div>
+      <div class="footer-contact-item">
+        <div class="contact-ico">💬</div>
+        <span>WhatsApp Us</span>
+      </div>
+      <div class="footer-contact-item">
+        <div class="contact-ico">✉️</div>
+        <span>mayakannantax@mayataxi.com</span>
+      </div>
+      <div class="footer-contact-item">
+        <div class="contact-ico">📍</div>
+        <span>Hosur, Salem, Erode, Coimbatore  Tamil Nadu</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 <span>Maya Taxi</span>. All rights reserved.</div>
+    <div>Crafted with ❤️ for Saritha N</div>
+  </div>
+</footer>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/9360347215" class="wa-float" title="Chat on WhatsApp">💬</a>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+function animateRing(){ rx+=(mx-rx)*0.1; ry+=(my-ry)*0.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animateRing); }
+animateRing();
+
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Intersection observer for fade-in
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.style.opacity='1', e.target.style.transform='translateY(0)'; });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feat-card, .fleet-card, .review-card, .svc-row, .proc-step').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(28px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  obs.observe(el);
+});
+
+// Counter animation
+function animateCount(el, target, suffix='') {
+  let start=0, step=target/60;
+  const t = setInterval(() => {
+    start = Math.min(start+step, target);
+    el.textContent = (target>=1000 ? (start/1000).toFixed(1)+'K' : Math.round(start)) + suffix;
+    if(start>=target) clearInterval(t);
+  }, 25);
+}
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      document.querySelectorAll('.h-stat-num').forEach(el => {
+        const t = el.getAttribute('data-target');
+        if(t) animateCount(el, +t, el.getAttribute('data-suf')||'');
+      });
+      statsObs.disconnect();
+    }
+  });
+}, {threshold:0.5});
+const statsEl = document.querySelector('.hero-stats');
+if(statsEl) statsObs.observe(statsEl);
+</script>
+</body>
+</html>
